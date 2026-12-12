@@ -45,6 +45,7 @@ export const profile = {
 export const hero = {
   poster: media('hero.jpg'),
   video: media('hero.mp4'),
+  reel: media('films/showreel.mp4'),
 };
 
 export const projects = [
@@ -94,11 +95,16 @@ export const films = [
   [2, '万倍增幅', '奇幻漫剧', '01:42'],
   [3, '样片作品 01', '古风动画', '01:28'],
 ].map(([id, title, category, duration]) => ({
-  title, category, duration, src: media(`films/${id}.mp4`), poster: media(`films/${id}.jpg`),
+  title, category, duration, preview: media(`films/loop-${id}.mp4`),
+  src: media(`films/${id}.mp4`), poster: media(`films/${id}.jpg`),
 }));
 
+const scenePreviews = [[0, 4, 18, 19], [0, 1, 5, 19], [0, 3, 5, 11], [0, 4, 15, 22]];
 export const series = seriesFiles.map(({ title, description, images }, index) => ({
   title, description, category: '场景系列', cover: media(`series/cover-${index}.webp`),
+  previews: scenePreviews[index].map((position) => ({
+    position, src: media(position ? `series/peek-${index}-${position}.webp` : `series/cover-${index}.webp`),
+  })),
   images: images.map((item) => ({
     ...item, id: item.file, full: media(`series/${item.file}`), thumb: media(`series/thumb-${item.file}`),
   })),

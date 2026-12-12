@@ -1,11 +1,55 @@
 import { Films, SceneSeries } from './Collections.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { archive, archiveFilters, artworkById, characterArt, credits, projects } from './content.js';
+import { archive, archiveFilters, artworkById, characterArt, credits, films, projects, series } from './content.js';
 import { useArchiveMotion } from './motion.js';
 import { SectionTitle } from './SectionTitle.jsx';
 
 const pageSize = 12;
 const topics = Object.fromEntries(archiveFilters.map(({ id, label }) => [id, label]));
+const chapters = [
+  ['works', '精选', projects.length],
+  ['films', '视频', films.length],
+  ['series', '场景', series.length],
+  ['characters', '人物', characterArt.length],
+  ['archive', '图集', archive.length],
+];
+
+function ChapterNav() {
+  const nav = useRef(null);
+  const [active, setActive] = useState('works');
+  useEffect(() => {
+    const sections = chapters.map(([id]) => document.getElementById(id));
+    let pending = 0;
+    function update() {
+      pending = 0;
+      const edge = nav.current.offsetHeight + innerHeight * .17;
+      const section = sections.findLast((element) => element.getBoundingClientRect().top <= edge);
+      setActive(section?.id ?? 'works');
+    }
+    function schedule() {
+      if (!pending) pending = requestAnimationFrame(update);
+    }
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(pending);
+    };
+  }, []);
+  return (
+    <nav className="chapter-nav" aria-label="作品目录" ref={nav}>
+      <a className="chapter-home" href="#top" aria-label="回到首页">✳</a>
+      {chapters.map(([id, name, count]) => (
+        <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>
+          {name}<sup>{String(count).padStart(2, '0')}</sup>
+        </a>
+      ))}
+      <a href="#contact" className="chapter-contact">联系我 ↗</a>
+    </nav>
+  );
+}
 
 function ArtworkImage({ artwork, large = false }) {
   return <img src={large ? artwork.full : artwork.thumb} alt={artwork.title}
@@ -14,6 +58,8 @@ function ArtworkImage({ artwork, large = false }) {
 
 function FeaturedProjects({ open }) {
   const [active, setActive] = useState(0);
+  const hover = useRef(null);
+  useEffect(() => () => clearTimeout(hover.current), []);
   const project = projects[active];
   const items = project.images.map((id) => artworkById.get(id));
   const number = (n) => String(n).padStart(2, '0');
@@ -38,7 +84,13 @@ function FeaturedProjects({ open }) {
       </button>
       <div className="project-index" role="group" aria-label="切换精选项目">
         {projects.map(({ title, images, category }, index) => (
-          <button key={title} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>
+          <button key={title} type="button" aria-pressed={active === index}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse' && matchMedia('(prefers-reduced-motion: no-preference)').matches)
+                hover.current = setTimeout(() => setActive(index), 140);
+            }}
+            onPointerLeave={() => clearTimeout(hover.current)}
+            onClick={() => { clearTimeout(hover.current); setActive(index); }}>
             <span className="project-number">{number(index + 1)}</span>
             <ArtworkImage artwork={artworkById.get(images[0])} />
             <span>{title}<small>{category}</small></span>
@@ -204,7 +256,8 @@ export function Work() {
   return (
     <section className="section work-section shell" id="works" aria-labelledby="work-title">
       <span id="work" aria-hidden="true" />
-      <SectionTitle label="SELECTED WORKS" title="精选项目" id="work-title" description="东方幻想系列　/　环境、建筑与载具设计" />
+      <SectionTitle label="WORKS" title="精选作品" id="work-title" description="产品短片、漫剧与东方幻想设定" />
+      <ChapterNav />
       <FeaturedProjects open={open} />
       <Films />
       <SceneSeries open={open} />

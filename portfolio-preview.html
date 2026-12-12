@@ -310,6 +310,130 @@ body:has(.project-dialog[open]) { overflow: hidden; }
   .hero-actions { gap: 10px; }
   .hero-actions .button { min-height: 44px; padding: 0 15px; gap: 8px; font-size: 13px; }
 }
+
+/* Opening frame and showreel */
+:root { --paper: #f4f4ef; --ease: cubic-bezier(.2,.76,.21,1); }
+.hero-content { position: relative; }
+.brand-mark { transition: transform .7s var(--ease); }
+.brand:hover .brand-mark { transform: rotate(90deg); }
+.site-header nav a, .direct-link { position: relative; }
+.site-header nav a::after, .direct-link::after {
+  content: ""; position: absolute; bottom: 2px; left: 0; width: 100%; height: 1px;
+  background: var(--accent); transform: scaleX(0); transform-origin: right;
+  transition: transform .38s var(--ease);
+}
+.site-header nav a:hover::after, .direct-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.direct-link { padding: 8px 0; margin-left: 14px; font-size: 14px; color: var(--paper); }
+.direct-link span { color: var(--accent); margin-left: 7px; }
+.reel-link {
+  position: absolute; right: 0; bottom: 9%; width: clamp(225px, 17vw, 300px);
+  border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer;
+}
+.reel-frames { display: flex; position: relative; aspect-ratio: 2.32; overflow: hidden; border-radius: 4px; }
+.reel-frames img { width: 0; height: 100%; flex: 1; object-fit: cover; transition: flex .65s var(--ease); }
+.reel-frames img:nth-child(2) { object-position: 58% center; }
+.reel-frames::after { content: ""; position: absolute; inset: 0; background: #04080b33; pointer-events: none; }
+.reel-link .play-icon { width: 46px; z-index: 1; font-size: 15px; }
+.reel-link:hover .play-icon { background: var(--accent); color: #10241c; }
+.reel-link:hover img:nth-child(2) { flex: 2.1; }
+.reel-caption { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; font-size: 13px; }
+.reel-caption span:last-child { color: #d4d9d9; font: 11px ui-monospace, monospace; letter-spacing: .08em; }
+.reel-dialog small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.hero-bottom .scroll-link span { overflow: hidden; }
+.hero-bottom .scroll-link:hover span { border-color: var(--accent); }
+
+/* A compact index stays in view while browsing the work. */
+.chapter-nav {
+  display: flex; position: sticky; top: 0; z-index: 8; min-height: 62px;
+  align-items: stretch; gap: clamp(19px, 3.4vw, 65px); margin-bottom: 24px;
+  border-block: 1px solid var(--line); background: #0a0c0ded; backdrop-filter: blur(22px);
+}
+.chapter-nav a { display: flex; align-items: center; gap: 6px; position: relative; font-size: 14px; color: #a9afaf; transition: color .28s; }
+.chapter-nav a:is(:hover,[aria-current]) { color: var(--accent); }
+.chapter-nav a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); transform: scaleX(0); transition: transform .5s var(--ease); }
+.chapter-nav a[aria-current]::after { transform: scaleX(1); }
+.chapter-nav sup { font: 10px ui-monospace, monospace; opacity: .76; transform: translateY(-5px); }
+.chapter-nav .chapter-home { font-size: 28px; color: var(--accent); }
+.chapter-nav .chapter-contact { margin-left: auto; color: var(--paper); }
+.work-subsection { scroll-margin-top: 62px; }
+.project-stage, .collection-image, .archive-card, .character-card { border-radius: 3px; }
+.project-stage { height: min(42vw, 53svh); }
+.project-index { margin-top: 10px; }
+.project-index button { position: relative; border: 0; }
+.project-index button::before, .project-index button::after { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--line); }
+.project-index button::after { background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .54s var(--ease); }
+.project-index button[aria-pressed="true"]::after { transform: scaleX(1); }
+.stage-image[data-active="false"] { z-index: -2; }
+.stage-image[data-active="true"] img { animation: shot-in .85s var(--ease); }
+@keyframes shot-in { from { clip-path: inset(0 0 0 22%); } to { clip-path: inset(0); } }
+
+.clip, .scene-peek {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; opacity: 0;
+}
+.collection-image .scene-peek, .clip { transition: opacity .32s ease, transform .8s var(--ease); }
+.clip[data-ready], .scene-peek[data-active="true"] { opacity: 1; }
+.collection-card .play-icon { transition: transform .42s var(--ease), background .3s, color .3s; }
+.clip[data-ready] + .play-icon { transform: translate(-50%, -50%) scale(.7); opacity: .72; }
+.peek-info {
+  display: grid; position: absolute; inset: auto 0 0; gap: 15px; padding: 65px 24px 15px;
+  font-size: 14px; font-weight: 600; background: linear-gradient(transparent, #04090acf);
+  pointer-events: none;
+}
+.peek-info > span { display: flex; gap: 5px; }
+.peek-info i { height: 2px; background: #ffffff54; flex: 1; transition: background .2s; }
+.peek-info i[data-active="true"] { background: var(--accent); }
+.peek-info + .series-open { bottom: 31px; }
+.collection-info strong { transition: color .3s; }
+.collection-card:hover .collection-info strong { color: var(--accent); }
+.archive-card, .character-card { background: transparent; border: 0; }
+.archive-card-caption, .character-caption { padding: 14px 0 0; }
+.archive-card-caption > span:last-child, .character-caption > span { transition: transform .4s var(--ease); }
+:is(.archive-card,.character-card):hover :is(.archive-card-caption,.character-caption) > span:last-child { transform: translate(-4px,-4px); }
+.project-dialog { border-radius: 8px; }
+.project-dialog[open] { animation: viewer-open .4s var(--ease); }
+.project-dialog[open]::backdrop { animation: shade-in .32s ease; }
+.artwork-view img { animation: shade-in .3s ease; }
+@keyframes viewer-open { from { transform: translateY(20px) scale(.975); opacity: 0; } }
+@keyframes shade-in { from { opacity: 0; } }
+
+@media (min-width: 901px) {
+  .section-heading { display: flex; align-items: end; justify-content: space-between; }
+  .heading-type { font: 750 clamp(56px,6.45vw,114px)/1.02 Arial, sans-serif; letter-spacing: -.07em; }
+  .work-section > .section-heading .heading-type { font-size: clamp(74px, 8.4vw, 145px); }
+  .heading-caption { display: grid; justify-items: end; gap: 11px; padding-bottom: .3em; }
+  .heading-caption h2 { font-size: clamp(25px, 2vw, 36px); }
+  .work-subsection { padding-top: clamp(34px,3.4vw,58px); margin-top: clamp(76px,7.5vw,136px); }
+  .collection-info strong { letter-spacing: -.035em; }
+  .project-index img { width: min(27%,120px); }
+  .section-heading { margin-bottom: clamp(25px,3vw,48px); }
+  .project-caption { max-width: 50%; }
+}
+@media (max-width: 900px) {
+  .reel-link { position: static; display: flex; align-items: center; gap: 13px; width: auto; margin-top: 24px; }
+  .reel-frames { width: 92px; aspect-ratio: 1.9; }
+  .reel-link .play-icon { width: 26px; font-size: 10px; }
+  .reel-caption { display: grid; gap: 4px; margin: 0; }
+  .reel-caption span:last-child { font-size: 10px; }
+  .chapter-nav { min-height: 54px; }
+  .work-subsection { scroll-margin-top: 54px; }
+}
+@media (max-width: 660px) {
+  .chapter-nav .chapter-contact, .chapter-nav .chapter-home { display: none; }
+  .chapter-nav { justify-content: space-between; gap: 0; margin-bottom: 14px; }
+  .chapter-nav a { font-size: 13px; gap: 4px; }
+  .hero-content { padding-top: 40px; padding-bottom: 26px; }
+  .hero h1 { margin-block: 15px; }
+  .hero-description { margin-bottom: 16px; }
+  .reel-link { margin-top: 19px; }
+  .project-caption { width: 100%; }
+  .section-heading { margin-bottom: 23px; }
+}
+@media (max-width: 380px) {
+  .chapter-nav sup { display: none; }
+}
+
+
 </style></head>
   <body>
     <div id="root"></div>
@@ -1428,7 +1552,8 @@ const profile = {
 };
 const hero = {
   poster: media('hero.jpg'),
-  video: media('hero.mp4')
+  video: media('hero.mp4'),
+  reel: media('films/showreel.mp4')
 };
 const projects = [{
   title: '神墟',
@@ -1488,9 +1613,11 @@ const films = [[4, 'BMW M5', '汽车 TVC', '00:31'], [0, 'Laifen 吹风机', '�
   title,
   category,
   duration,
+  preview: media(`films/loop-${id}.mp4`),
   src: media(`films/${id}.mp4`),
   poster: media(`films/${id}.jpg`)
 }));
+const scenePreviews = [[0, 4, 18, 19], [0, 1, 5, 19], [0, 3, 5, 11], [0, 4, 15, 22]];
 const series = seriesFiles.map(({
   title,
   description,
@@ -1500,6 +1627,10 @@ const series = seriesFiles.map(({
   description,
   category: '场景系列',
   cover: media(`series/cover-${index}.webp`),
+  previews: scenePreviews[index].map(position => ({
+    position,
+    src: media(position ? `series/peek-${index}-${position}.webp` : `series/cover-${index}.webp`)
+  })),
   images: images.map(item => ({
     ...item,
     id: item.file,
@@ -1539,10 +1670,10 @@ function revealCards(cards, context, remember = false) {
   const copyOf = items => items.flatMap(item => Array.from(item.querySelectorAll('[data-reveal-copy]')));
   const frames = framesOf(cards);
   const copy = copyOf(cards);
-  const initialMask = 'inset(12% 4% 88% 4%)';
+  const initialMask = 'inset(0% 0% 100% 0%)';
   const openMask = 'inset(0% 0% 0% 0%)';
   gsap.set(cards, {
-    y: 42
+    y: 25
   });
   if (frames.length) gsap.set(frames, {
     clipPath: initialMask
@@ -1564,18 +1695,18 @@ function revealCards(cards, context, remember = false) {
     });
     timeline.to(ordered, {
       y: 0,
-      duration: .84,
-      stagger: .11,
+      duration: .65,
+      stagger: .075,
       ease: out,
       clearProps: 'transform'
     }, 0);
     if (revealedFrames.length) timeline.to(revealedFrames, {
       clipPath: openMask,
-      duration: 1.12,
-      stagger: .11,
-      ease: 'power4.out',
+      duration: .9,
+      stagger: .075,
+      ease: 'power3.out',
       clearProps: 'clipPath'
-    }, .08);
+    }, 0);
     if (revealedCopy.length) timeline.to(revealedCopy, {
       y: 0,
       clipPath: openMask,
@@ -1603,6 +1734,29 @@ function usePortfolioMotion(rootRef) {
       return cleanup;
     });
     media.add(`${motionAllowed} and (min-width: 901px) and (pointer: fine)`, () => {
+      const hero = root.querySelector('.hero');
+      gsap.to(hero.querySelector('.hero-frame'), {
+        yPercent: 18,
+        scale: 1.04,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+      gsap.to(hero.querySelector('h1'), {
+        yPercent: -16,
+        opacity: .16,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: '70% top',
+          scrub: true
+        }
+      });
       root.querySelectorAll('[data-parallax] img').forEach(image => {
         gsap.fromTo(image, {
           scale: 1.09,
@@ -1846,12 +2000,51 @@ function SectionTitle({
     })]
   });
 }
+function canPreview(event) {
+  return event.pointerType === 'mouse' && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData;
+}
+function Clip({
+  src
+}) {
+  const player = useRef(null);
+  useEffect(() => {
+    const element = player.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) element.play().catch(() => {});else element.pause();
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      element.pause();
+    };
+  }, []);
+  return /*#__PURE__*/_jsx("video", {
+    ref: player,
+    src: src,
+    className: "clip",
+    muted: true,
+    loop: true,
+    playsInline: true,
+    "aria-hidden": "true",
+    onPlaying: event => {
+      event.currentTarget.dataset.ready = 'true';
+    }
+  });
+}
 function Films() {
   const dialog = useRef(null);
   const [selected, select] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [hovered, setHovered] = useState(null);
+  const delay = useRef(null);
   const film = films[selected];
+  useEffect(() => () => clearTimeout(delay.current), []);
+  function stopPreview() {
+    clearTimeout(delay.current);
+    setHovered(null);
+  }
   function play(index) {
+    stopPreview();
     setFailed(false);
     select(index);
     if (!dialog.current.open) dialog.current.showModal();
@@ -1871,11 +2064,17 @@ function Films() {
         title,
         poster,
         category,
-        duration
+        duration,
+        preview
       }, index) => /*#__PURE__*/_jsxs("button", {
         className: "collection-card",
         type: "button",
         "data-section-card": true,
+        onPointerEnter: event => {
+          if (canPreview(event)) delay.current = setTimeout(() => setHovered(index), 140);
+        },
+        onPointerLeave: stopPreview,
+        onPointerCancel: stopPreview,
         onClick: () => play(index),
         "aria-label": `播放${title}，时长 ${duration}`,
         children: [/*#__PURE__*/_jsxs("span", {
@@ -1887,6 +2086,8 @@ function Films() {
             alt: "",
             loading: "lazy",
             decoding: "async"
+          }), index === hovered && selected === null && /*#__PURE__*/_jsx(Clip, {
+            src: preview
           }), /*#__PURE__*/_jsx("span", {
             className: "play-icon",
             "aria-hidden": "true",
@@ -1975,6 +2176,17 @@ function Films() {
 function SceneSeries({
   open
 }) {
+  const [peek, setPeek] = useState(null);
+  function scrub(event, group) {
+    if (!canPreview(event)) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const fraction = Math.min(.999, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const frame = Math.floor(fraction * group.previews.length);
+    if (peek?.group !== group || peek.frame !== frame) setPeek({
+      group,
+      frame
+    });
+  }
   return /*#__PURE__*/_jsxs("section", {
     id: "series",
     className: "work-subsection",
@@ -1986,35 +2198,62 @@ function SceneSeries({
       description: `${series.length} 个故事　/　${series.reduce((sum, group) => sum + group.images.length, 0)} 张场景与设定`
     }), /*#__PURE__*/_jsx("div", {
       className: "series-grid",
-      children: series.map(group => /*#__PURE__*/_jsxs("button", {
-        className: "collection-card",
-        type: "button",
-        "data-section-card": true,
-        onClick: () => open(group.images, 0, group),
-        "aria-label": `查看${group.title}，共 ${group.images.length} 张`,
-        children: [/*#__PURE__*/_jsxs("span", {
-          className: "collection-image reveal-frame",
-          children: [/*#__PURE__*/_jsx("img", {
-            src: group.cover,
-            alt: "",
-            width: "960",
-            height: "540",
-            loading: "lazy",
-            decoding: "async"
-          }), /*#__PURE__*/_jsx("span", {
-            className: "series-open",
-            "aria-hidden": "true",
-            children: "\u2197"
-          })]
-        }), /*#__PURE__*/_jsxs("span", {
-          className: "collection-info",
-          children: [/*#__PURE__*/_jsx("strong", {
-            children: group.title
+      children: series.map(group => {
+        const active = peek?.group === group;
+        const frame = active ? peek.frame : 0;
+        const position = group.previews[frame].position;
+        return /*#__PURE__*/_jsxs("button", {
+          className: "collection-card",
+          type: "button",
+          "data-section-card": true,
+          onPointerLeave: () => setPeek(null),
+          onClick: event => open(group.images, event?.detail ? position : 0, group),
+          "aria-label": `查看${group.title}，共 ${group.images.length} 张`,
+          children: [/*#__PURE__*/_jsxs("span", {
+            className: "collection-image reveal-frame",
+            onPointerMove: event => scrub(event, group),
+            children: [/*#__PURE__*/_jsx("img", {
+              src: group.cover,
+              alt: "",
+              width: "960",
+              height: "540",
+              loading: "lazy",
+              decoding: "async"
+            }), active && group.previews.slice(1).map(({
+              src
+            }, i) => /*#__PURE__*/_jsx("img", {
+              src: src,
+              className: "scene-peek",
+              "data-active": i + 1 === frame,
+              decoding: "async",
+              alt: "",
+              width: "960",
+              height: "540"
+            }, src)), active && /*#__PURE__*/_jsxs("span", {
+              className: "peek-info",
+              "aria-hidden": "true",
+              children: [group.images[position].title, /*#__PURE__*/_jsx("span", {
+                children: group.previews.map(({
+                  src
+                }, i) => /*#__PURE__*/_jsx("i", {
+                  "data-active": i === frame
+                }, src))
+              })]
+            }), /*#__PURE__*/_jsx("span", {
+              className: "series-open",
+              "aria-hidden": "true",
+              children: "\u2197"
+            })]
           }), /*#__PURE__*/_jsxs("span", {
-            children: [group.images.length, " \u5F20\u8BBE\u5B9A"]
+            className: "collection-info",
+            children: [/*#__PURE__*/_jsx("strong", {
+              children: group.title
+            }), /*#__PURE__*/_jsxs("span", {
+              children: [group.images.length, " \u5F20\u8BBE\u5B9A"]
+            })]
           })]
-        })]
-      }, group.title))
+        }, group.title);
+      })
     })]
   });
 }
@@ -2023,6 +2262,55 @@ const topics = Object.fromEntries(archiveFilters.map(({
   id,
   label
 }) => [id, label]));
+const chapters = [['works', '精选', projects.length], ['films', '视频', films.length], ['series', '场景', series.length], ['characters', '人物', characterArt.length], ['archive', '图集', archive.length]];
+function ChapterNav() {
+  const nav = useRef(null);
+  const [active, setActive] = useState('works');
+  useEffect(() => {
+    const sections = chapters.map(([id]) => document.getElementById(id));
+    let pending = 0;
+    function update() {
+      pending = 0;
+      const edge = nav.current.offsetHeight + innerHeight * .17;
+      const section = sections.findLast(element => element.getBoundingClientRect().top <= edge);
+      setActive(section?.id ?? 'works');
+    }
+    function schedule() {
+      if (!pending) pending = requestAnimationFrame(update);
+    }
+    schedule();
+    window.addEventListener('scroll', schedule, {
+      passive: true
+    });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(pending);
+    };
+  }, []);
+  return /*#__PURE__*/_jsxs("nav", {
+    className: "chapter-nav",
+    "aria-label": "\u4F5C\u54C1\u76EE\u5F55",
+    ref: nav,
+    children: [/*#__PURE__*/_jsx("a", {
+      className: "chapter-home",
+      href: "#top",
+      "aria-label": "\u56DE\u5230\u9996\u9875",
+      children: "\u2733"
+    }), chapters.map(([id, name, count]) => /*#__PURE__*/_jsxs("a", {
+      href: `#${id}`,
+      "aria-current": active === id ? 'location' : undefined,
+      children: [name, /*#__PURE__*/_jsx("sup", {
+        children: String(count).padStart(2, '0')
+      })]
+    }, id)), /*#__PURE__*/_jsx("a", {
+      href: "#contact",
+      className: "chapter-contact",
+      children: "\u8054\u7CFB\u6211 \u2197"
+    })]
+  });
+}
 function ArtworkImage({
   artwork,
   large = false
@@ -2040,6 +2328,8 @@ function FeaturedProjects({
   open
 }) {
   const [active, setActive] = useState(0);
+  const hover = useRef(null);
+  useEffect(() => () => clearTimeout(hover.current), []);
   const project = projects[active];
   const items = project.images.map(id => artworkById.get(id));
   const number = n => String(n).padStart(2, '0');
@@ -2093,7 +2383,14 @@ function FeaturedProjects({
       }, index) => /*#__PURE__*/_jsxs("button", {
         type: "button",
         "aria-pressed": active === index,
-        onClick: () => setActive(index),
+        onPointerEnter: event => {
+          if (event.pointerType === 'mouse' && matchMedia('(prefers-reduced-motion: no-preference)').matches) hover.current = setTimeout(() => setActive(index), 140);
+        },
+        onPointerLeave: () => clearTimeout(hover.current),
+        onClick: () => {
+          clearTimeout(hover.current);
+          setActive(index);
+        },
         children: [/*#__PURE__*/_jsx("span", {
           className: "project-number",
           children: number(index + 1)
@@ -2384,11 +2681,11 @@ function Work() {
       id: "work",
       "aria-hidden": "true"
     }), /*#__PURE__*/_jsx(SectionTitle, {
-      label: "SELECTED WORKS",
-      title: "\u7CBE\u9009\u9879\u76EE",
+      label: "WORKS",
+      title: "\u7CBE\u9009\u4F5C\u54C1",
       id: "work-title",
-      description: "\u4E1C\u65B9\u5E7B\u60F3\u7CFB\u5217\u3000/\u3000\u73AF\u5883\u3001\u5EFA\u7B51\u4E0E\u8F7D\u5177\u8BBE\u8BA1"
-    }), /*#__PURE__*/_jsx(FeaturedProjects, {
+      description: "\u4EA7\u54C1\u77ED\u7247\u3001\u6F2B\u5267\u4E0E\u4E1C\u65B9\u5E7B\u60F3\u8BBE\u5B9A"
+    }), /*#__PURE__*/_jsx(ChapterNav, {}), /*#__PURE__*/_jsx(FeaturedProjects, {
       open: open
     }), /*#__PURE__*/_jsx(Films, {}), /*#__PURE__*/_jsx(SceneSeries, {
       open: open
@@ -2438,21 +2735,105 @@ function Brand() {
     })]
   });
 }
+function Showreel({
+  onOpen,
+  onClose
+}) {
+  const dialog = useRef(null);
+  const [watching, setWatching] = useState(false);
+  return /*#__PURE__*/_jsxs(_Fragment, {
+    children: [/*#__PURE__*/_jsxs("button", {
+      className: "reel-link hero-detail",
+      type: "button",
+      "aria-haspopup": "dialog",
+      "aria-label": "\u64AD\u653E 20 \u79D2\u9759\u97F3\u4F5C\u54C1\u6DF7\u526A",
+      onClick: () => {
+        onOpen();
+        setWatching(true);
+        dialog.current.showModal();
+      },
+      children: [/*#__PURE__*/_jsxs("span", {
+        className: "reel-frames",
+        "aria-hidden": "true",
+        children: [[0, 2, 3].map(i => /*#__PURE__*/_jsx("img", {
+          src: films[i].poster,
+          alt: ""
+        }, i)), /*#__PURE__*/_jsx("span", {
+          className: "play-icon",
+          children: "\u25B6"
+        })]
+      }), /*#__PURE__*/_jsxs("span", {
+        className: "reel-caption",
+        children: [/*#__PURE__*/_jsx("span", {
+          children: "\u64AD\u653E\u6DF7\u526A"
+        }), /*#__PURE__*/_jsx("span", {
+          children: "SHOWREEL\u300000:20"
+        })]
+      })]
+    }), /*#__PURE__*/_jsx("dialog", {
+      ref: dialog,
+      className: "project-dialog film-dialog reel-dialog",
+      "aria-label": "\u4F5C\u54C1\u6DF7\u526A",
+      onClick: e => {
+        if (e.target === e.currentTarget) dialog.current.close();
+      },
+      onClose: () => {
+        setWatching(false);
+        onClose();
+      },
+      children: /*#__PURE__*/_jsxs("div", {
+        className: "dialog-inner",
+        children: [/*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: "dialog-close",
+          "aria-label": "\u5173\u95ED\u6DF7\u526A",
+          onClick: () => dialog.current.close(),
+          children: "\xD7"
+        }), /*#__PURE__*/_jsx("p", {
+          className: "eyebrow",
+          children: "SHOWREEL\u3000/\u300000:20"
+        }), /*#__PURE__*/_jsxs("h3", {
+          children: ["\u4F5C\u54C1\u6DF7\u526A ", /*#__PURE__*/_jsx("small", {
+            children: "\u9759\u97F3\u7248"
+          })]
+        }), watching && /*#__PURE__*/_jsx("video", {
+          src: hero.reel,
+          poster: films[0].poster,
+          autoPlay: true,
+          muted: true,
+          controls: true,
+          playsInline: true,
+          "aria-label": "\u4F5C\u54C1\u6DF7\u526A\uFF0C\u9759\u97F3\u7248"
+        })]
+      })
+    })]
+  });
+}
 function Hero() {
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [watching, setWatching] = useState(false);
+  const [paused, setPaused] = useState(null);
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const element = video.current;
+    let visible = false;
     const syncPlayback = () => {
-      if (preference.matches) video.current?.pause();else video.current?.play().catch(() => {});
+      if (!visible || document.hidden || watching || (paused ?? preference.matches)) element.pause();else element.play().catch(() => {});
     };
-    syncPlayback();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(element);
+    document.addEventListener('visibilitychange', syncPlayback);
     preference.addEventListener('change', syncPlayback);
-    return () => preference.removeEventListener('change', syncPlayback);
-  }, []);
-  function togglePlayback() {
-    if (video.current.paused) video.current.play().catch(() => {});else video.current.pause();
-  }
+    return () => {
+      preference.removeEventListener('change', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
+      observer.disconnect();
+    };
+  }, [watching, paused]);
   return /*#__PURE__*/_jsxs("section", {
     className: "hero",
     id: "top",
@@ -2522,18 +2903,21 @@ function Hero() {
         children: [/*#__PURE__*/_jsxs("a", {
           className: "button button-solid",
           href: "#works",
-          children: ["\u7CBE\u9009\u9879\u76EE ", /*#__PURE__*/_jsx("span", {
+          children: ["\u6D4F\u89C8\u4F5C\u54C1 ", /*#__PURE__*/_jsx("span", {
+            "aria-hidden": "true",
+            children: "\u2193"
+          })]
+        }), /*#__PURE__*/_jsxs("a", {
+          className: "direct-link",
+          href: "#about",
+          children: ["\u5173\u4E8E\u6211 ", /*#__PURE__*/_jsx("span", {
             "aria-hidden": "true",
             children: "\u2197"
           })]
-        }), /*#__PURE__*/_jsxs("a", {
-          className: "button button-outline",
-          href: "#films",
-          children: [/*#__PURE__*/_jsx("span", {
-            "aria-hidden": "true",
-            children: "\u25B7"
-          }), " \u89C6\u9891\u4F5C\u54C1"]
         })]
+      }), /*#__PURE__*/_jsx(Showreel, {
+        onOpen: () => setWatching(true),
+        onClose: () => setWatching(false)
       })]
     }), /*#__PURE__*/_jsxs("div", {
       className: "hero-bottom shell",
@@ -2551,7 +2935,7 @@ function Hero() {
         }), /*#__PURE__*/_jsx("button", {
           type: "button",
           className: "media-control",
-          onClick: togglePlayback,
+          onClick: () => setPaused(playing),
           "aria-label": playing ? '暂停背景视频' : '播放背景视频',
           children: /*#__PURE__*/_jsx("span", {
             "aria-hidden": "true",

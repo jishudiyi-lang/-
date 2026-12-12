@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { artworkById, hero, profile, strengths } from './content.js';
+import { artworkById, films, hero, profile, strengths } from './content.js';
 import { usePortfolioMotion } from './motion.js';
 import { SectionTitle } from './SectionTitle.jsx';
 import { VaporText } from './VaporText.jsx';
@@ -25,25 +25,61 @@ function Brand() {
   );
 }
 
+function Showreel({ onOpen, onClose }) {
+  const dialog = useRef(null);
+  const [watching, setWatching] = useState(false);
+  return <>
+    <button className="reel-link hero-detail" type="button" aria-haspopup="dialog" aria-label="播放 20 秒静音作品混剪"
+      onClick={() => {
+        onOpen();
+        setWatching(true);
+        dialog.current.showModal();
+      }}>
+      <span className="reel-frames" aria-hidden="true">
+        {[0, 2, 3].map((i) => <img key={i} src={films[i].poster} alt="" />)}
+        <span className="play-icon">▶</span>
+      </span>
+      <span className="reel-caption"><span>播放混剪</span><span>SHOWREEL　00:20</span></span>
+    </button>
+    <dialog ref={dialog} className="project-dialog film-dialog reel-dialog" aria-label="作品混剪"
+      onClick={(e) => { if (e.target === e.currentTarget) dialog.current.close(); }}
+      onClose={() => { setWatching(false); onClose(); }}>
+      <div className="dialog-inner">
+        <button type="button" className="dialog-close" aria-label="关闭混剪" onClick={() => dialog.current.close()}>×</button>
+        <p className="eyebrow">SHOWREEL　/　00:20</p>
+        <h3>作品混剪 <small>静音版</small></h3>
+        {watching && <video src={hero.reel} poster={films[0].poster} autoPlay muted controls playsInline aria-label="作品混剪，静音版" />}
+      </div>
+    </dialog>
+  </>;
+}
+
 function Hero() {
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
-
+  const [watching, setWatching] = useState(false);
+  const [paused, setPaused] = useState(null);
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const element = video.current;
+    let visible = false;
     const syncPlayback = () => {
-      if (preference.matches) video.current?.pause();
-      else video.current?.play().catch(() => {});
+      if (!visible || document.hidden || watching || (paused ?? preference.matches)) element.pause();
+      else element.play().catch(() => {});
     };
-    syncPlayback();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(element);
+    document.addEventListener('visibilitychange', syncPlayback);
     preference.addEventListener('change', syncPlayback);
-    return () => preference.removeEventListener('change', syncPlayback);
-  }, []);
-
-  function togglePlayback() {
-    if (video.current.paused) video.current.play().catch(() => {});
-    else video.current.pause();
-  }
+    return () => {
+      preference.removeEventListener('change', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
+      observer.disconnect();
+    };
+  }, [watching, paused]);
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
@@ -70,15 +106,16 @@ function Hero() {
         </h1>
         <p className="hero-description hero-detail">AI 漫剧制作　/　产品短片　/　场景与角色设计</p>
         <div className="hero-actions hero-detail">
-          <a className="button button-solid" href="#works">精选项目 <span aria-hidden="true">↗</span></a>
-          <a className="button button-outline" href="#films"><span aria-hidden="true">▷</span> 视频作品</a>
+          <a className="button button-solid" href="#works">浏览作品 <span aria-hidden="true">↓</span></a>
+          <a className="direct-link" href="#about">关于我 <span aria-hidden="true">↗</span></a>
         </div>
+        <Showreel onOpen={() => setWatching(true)} onClose={() => setWatching(false)} />
       </div>
       <div className="hero-bottom shell">
         <a href="#works" className="scroll-link"><span aria-hidden="true">↓</span> 向下浏览</a>
         <div className="hero-credit">
           <span>天穹上空　/　动态场景</span>
-          <button type="button" className="media-control" onClick={togglePlayback} aria-label={playing ? '暂停背景视频' : '播放背景视频'}>
+          <button type="button" className="media-control" onClick={() => setPaused(playing)} aria-label={playing ? '暂停背景视频' : '播放背景视频'}>
             <span aria-hidden="true">{playing ? 'Ⅱ' : '▷'}</span>
           </button>
         </div>

@@ -25,10 +25,10 @@ function revealCards(cards, context, remember = false) {
   const copyOf = (items) => items.flatMap((item) => Array.from(item.querySelectorAll('[data-reveal-copy]')));
   const frames = framesOf(cards);
   const copy = copyOf(cards);
-  const initialMask = 'inset(12% 4% 88% 4%)';
+  const initialMask = 'inset(0% 0% 100% 0%)';
   const openMask = 'inset(0% 0% 0% 0%)';
 
-  gsap.set(cards, { y: 42 });
+  gsap.set(cards, { y: 25 });
   if (frames.length) gsap.set(frames, { clipPath: initialMask });
   if (copy.length) gsap.set(copy, { y: 26, clipPath: 'inset(100% 0 0 0)' });
 
@@ -41,10 +41,10 @@ function revealCards(cards, context, remember = false) {
         if (remember) ordered.forEach((card) => { card.dataset.motionShown = 'true'; });
       },
     });
-    timeline.to(ordered, { y: 0, duration: .84, stagger: .11, ease: out, clearProps: 'transform' }, 0);
+    timeline.to(ordered, { y: 0, duration: .65, stagger: .075, ease: out, clearProps: 'transform' }, 0);
     if (revealedFrames.length) timeline.to(revealedFrames, {
-      clipPath: openMask, duration: 1.12, stagger: .11, ease: 'power4.out', clearProps: 'clipPath',
-    }, .08);
+      clipPath: openMask, duration: .9, stagger: .075, ease: 'power3.out', clearProps: 'clipPath',
+    }, 0);
     if (revealedCopy.length) timeline.to(revealedCopy, {
       y: 0, clipPath: openMask, duration: .92, stagger: .11, ease: out, clearProps: 'clipPath,transform',
     }, .34);
@@ -71,6 +71,15 @@ export function usePortfolioMotion(rootRef) {
     });
 
     media.add(`${motionAllowed} and (min-width: 901px) and (pointer: fine)`, () => {
+      const hero = root.querySelector('.hero');
+      gsap.to(hero.querySelector('.hero-frame'), {
+        yPercent: 18, scale: 1.04, ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.to(hero.querySelector('h1'), {
+        yPercent: -16, opacity: .16, ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: '70% top', scrub: true },
+      });
       root.querySelectorAll('[data-parallax] img').forEach((image) => {
         gsap.fromTo(image, { scale: 1.09, yPercent: -3.5 }, {
           scale: 1.09, yPercent: 3.5, ease: 'none',

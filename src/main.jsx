@@ -3,19 +3,18 @@ import { createRoot } from 'react-dom/client';
 import { artworkById, hero, profile, strengths } from './content.js';
 import { usePortfolioMotion } from './motion.js';
 import { SectionTitle } from './SectionTitle.jsx';
-import { GradientText } from './GradientText.jsx';
-import { HeadlineLine } from './Headline.jsx';
+import { VaporText } from './VaporText.jsx';
 import { Work } from './Work.jsx';
 import './tailwind.css';
 import './styles.css';
 
 const navigation = [
-  ['about', '个人经历'],
-  ['work', '精选项目'],
-  ['characters', '人物设计'],
-  ['strengths', '个人优势'],
+  ['works', '精选项目'],
+  ['films', '视频作品'],
+  ['series', '场景系列'],
+  ['archive', '作品图集'],
+  ['about', '关于我'],
 ];
-const contactGradient = ['#d2f9e7', '#a6eddb', '#f3f6ef'];
 
 function Brand() {
   return (
@@ -56,9 +55,6 @@ function Hero() {
         </video>
         <div className="hero-shade" />
       </div>
-      <div className="opening-panel" aria-hidden="true">
-        <div className="opening-mask"><span className="opening-word">AI DESIGN</span></div>
-      </div>
       <header className="site-header shell">
         <Brand />
         <nav aria-label="主导航">
@@ -66,19 +62,22 @@ function Hero() {
         </nav>
         <a className="button button-outline header-contact" href="#contact">联系我 <span aria-hidden="true">↗</span></a>
       </header>
-      <div className="hero-content shell" data-headline-region>
-        <p className="eyebrow hero-detail"><span className="signal" /> AI DESIGNER <span className="eyebrow-line" /></p>
+      <div className="hero-content shell">
+        <p className="eyebrow hero-detail"><span className="signal" /> AI VISUAL DESIGNER <span className="eyebrow-line" /></p>
         <h1 id="hero-title" aria-label="無限進步，构建想象中的世界">
-          <HeadlineLine className="hero-primary" text="無限進步" cursorLift />
-          <HeadlineLine className="hero-secondary" text="构建想象中的世界" />
+          <VaporText className="hero-primary" text="無限進步" />
+          <VaporText className="hero-secondary" text="构建想象中的世界" secondary />
         </h1>
-        <p className="hero-description hero-detail">AI 漫剧制作 · 东方幻想视觉 · 美术资产设计</p>
-        <a className="button button-solid hero-detail" href="#work">浏览精选项目 <span aria-hidden="true">↗</span></a>
+        <p className="hero-description hero-detail">AI 漫剧制作　/　产品短片　/　场景与角色设计</p>
+        <div className="hero-actions hero-detail">
+          <a className="button button-solid" href="#works">精选项目 <span aria-hidden="true">↗</span></a>
+          <a className="button button-outline" href="#films"><span aria-hidden="true">▷</span> 视频作品</a>
+        </div>
       </div>
       <div className="hero-bottom shell">
-        <a href="#about" className="scroll-link"><span aria-hidden="true">↓</span> 向下探索</a>
+        <a href="#works" className="scroll-link"><span aria-hidden="true">↓</span> 向下浏览</a>
         <div className="hero-credit">
-          <span>天穹上空 / 仙侠场景</span>
+          <span>天穹上空　/　动态场景</span>
           <button type="button" className="media-control" onClick={togglePlayback} aria-label={playing ? '暂停背景视频' : '播放背景视频'}>
             <span aria-hidden="true">{playing ? 'Ⅱ' : '▷'}</span>
           </button>
@@ -127,7 +126,7 @@ function About() {
 function Strengths() {
   return (
     <section className="section shell" id="strengths" aria-labelledby="strengths-title">
-      <SectionTitle label="CAPABILITIES" title="个人优势" id="strengths-title" />
+      <SectionTitle label="CAPABILITIES" title="创作能力" id="strengths-title" />
       <div className="strengths-grid">
         {strengths.map(({ theme, label, title, description, art, href, link }) => {
           const artwork = artworkById.get(art);
@@ -165,14 +164,12 @@ function Contact() {
   return (
     <footer className="contact" id="contact" aria-labelledby="contact-title">
       <div className="contact-center shell">
-        <div className="contact-heading" data-motion-heading data-headline-region>
-          <div className="heading-mask" aria-hidden="true">
-            <span className="heading-type"><GradientText colors={contactGradient} direction="diagonal">CONTACT</GradientText></span>
-          </div>
+        <div className="contact-heading">
+          <VaporText className="heading-type" text="CONTACT" />
           <h2 id="contact-title" aria-label="无限进步">
-            <HeadlineLine className="contact-headline" text="无限进步" cursorLift />
+            <VaporText className="contact-headline" text="无限进步" secondary />
           </h2>
-          <p className="contact-description heading-secondary">AI 漫剧制作、视觉设定与美术资产合作</p>
+          <p className="contact-description heading-secondary">欢迎来信聊聊你的漫剧、场景或角色设计需求。</p>
         </div>
         <div className="contact-actions" data-section-card>
           {profile.email && <>
@@ -195,7 +192,11 @@ function Contact() {
 function App() {
   const page = useRef(null);
   usePortfolioMotion(page);
-  return <div ref={page}><main><Hero /><About /><Work /><Strengths /></main><Contact /></div>;
+  useEffect(() => {
+    const target = document.getElementById(location.hash.slice(1));
+    target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+  return <div ref={page}><main><Hero /><Work /><About /><Strengths /></main><Contact /></div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

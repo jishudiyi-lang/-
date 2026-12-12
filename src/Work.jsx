@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import { Films, SceneSeries } from './Collections.jsx';
+import React, { useEffect, useRef, useState } from 'react';
 import { archive, archiveFilters, artworkById, characterArt, credits, projects } from './content.js';
 import { useArchiveMotion } from './motion.js';
 import { SectionTitle } from './SectionTitle.jsx';
@@ -12,25 +13,38 @@ function ArtworkImage({ artwork, large = false }) {
 }
 
 function FeaturedProjects({ open }) {
+  const [active, setActive] = useState(0);
+  const project = projects[active];
+  const items = project.images.map((id) => artworkById.get(id));
+  const number = (n) => String(n).padStart(2, '0');
+
   return (
-    <div className="projects-grid">
-      {projects.map((project, index) => {
-        const items = project.images.map((id) => artworkById.get(id));
-        return (
-          <button className={`project-card ${index === 0 ? 'project-feature' : ''}`} type="button"
-            data-section-card key={project.title} onClick={() => open(items, 0, project)}
-            aria-label={`查看${project.title}项目，${items.length} 张图片`}>
-            <span className="project-image reveal-frame" data-parallax={index === 0 ? '' : undefined}>
-              <ArtworkImage artwork={items[0]} large />
-            </span>
-            <span className="project-caption">
-              <span><span className="project-meta">{project.category} <span aria-hidden="true">/</span> {items.length} 张</span>
-                <span className="project-name">{project.title}</span></span>
-              <span className="round-arrow" aria-hidden="true">↗</span>
-            </span>
+    <div className="showcase" data-section-card>
+      <button className="project-stage reveal-frame" type="button"
+        onClick={() => open(items, 0, project)}
+        aria-label={`查看${project.title}项目，${items.length} 张图片`}>
+        {projects.map(({ title, images }, i) => (
+          <span key={title} className="stage-image" data-active={i === active}
+            data-type={artworkById.get(images[0]).category} aria-hidden="true">
+            <ArtworkImage artwork={artworkById.get(images[0])} large />
+          </span>
+        ))}
+        <span className="project-caption" key={project.title}>
+          <span className="project-meta">{number(active + 1)}　/　{number(projects.length)}　 ·　{project.category}</span>
+          <span className="project-name">{project.title}</span>
+          <span className="project-summary">{project.caption}</span>
+          <span className="project-open">查看项目　{number(items.length)} 张 <span aria-hidden="true">↗</span></span>
+        </span>
+      </button>
+      <div className="project-index" role="group" aria-label="切换精选项目">
+        {projects.map(({ title, images, category }, index) => (
+          <button key={title} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>
+            <span className="project-number">{number(index + 1)}</span>
+            <ArtworkImage artwork={artworkById.get(images[0])} />
+            <span>{title}<small>{category}</small></span>
           </button>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }
@@ -38,7 +52,7 @@ function FeaturedProjects({ open }) {
 function CharacterDesign({ open }) {
   return (
     <section className="work-subsection character-section" id="characters" aria-labelledby="character-title">
-      <SectionTitle label="CHARACTERS" title="人物设计" id="character-title" description="角色三视图、服装轮廓与造型设定" />
+      <SectionTitle label="CHARACTERS" title="人物设计" id="character-title" description="从服装轮廓到角色三视图" />
       <div className="character-grid">
         {characterArt.slice(0, 3).map((artwork, index) => (
           <button type="button" className="character-card" key={artwork.id} data-section-card
@@ -115,6 +129,12 @@ function Archive({ open }) {
 
 function Lightbox({ modal, selection, setSelection }) {
   const item = selection?.items[selection.index];
+  const strip = useRef(null);
+  useEffect(() => {
+    const rail = strip.current;
+    const active = rail?.querySelector('[aria-current="true"]');
+    if (active) rail.scrollLeft = active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2;
+  }, [item]);
 
   function move(offset) {
     setSelection((current) => {
@@ -133,6 +153,7 @@ function Lightbox({ modal, selection, setSelection }) {
 
   return (
     <dialog ref={modal} className="project-dialog artwork-dialog" aria-label="作品大图"
+      data-series={selection?.project?.cover ? '' : undefined}
       onClick={(event) => { if (event.target === event.currentTarget) modal.current.close(); }}
       onKeyDown={handleKeys} onClose={() => setSelection(null)}>
       <div className="dialog-inner">
@@ -153,6 +174,17 @@ function Lightbox({ modal, selection, setSelection }) {
                 <button type="button" aria-label="下一张" disabled={selection.index + 1 === selection.items.length} onClick={() => move(1)}>→</button>
               </div>
             </div>
+            {selection.project?.cover && (
+              <div className="image-strip" role="group" aria-label="系列缩略图" ref={strip}>
+                {selection.items.map((image, index) => (
+                  <button key={image.id} type="button" aria-current={index === selection.index}
+                    aria-label={`查看第 ${index + 1} 张，${image.title}`}
+                    onClick={() => setSelection({ ...selection, index })}>
+                    <img src={image.thumb} alt="" width="220" height="124" decoding="async" />
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
@@ -170,9 +202,12 @@ export function Work() {
   }
 
   return (
-    <section className="section work-section shell" id="work" aria-labelledby="work-title">
-      <SectionTitle label="SELECTED WORK" title="精选项目" id="work-title" description="东方幻想场景与美术资产选集" />
+    <section className="section work-section shell" id="works" aria-labelledby="work-title">
+      <span id="work" aria-hidden="true" />
+      <SectionTitle label="SELECTED WORKS" title="精选项目" id="work-title" description="东方幻想系列　/　环境、建筑与载具设计" />
       <FeaturedProjects open={open} />
+      <Films />
+      <SceneSeries open={open} />
       <CharacterDesign open={open} />
       <Archive open={open} />
       <div className="credits" id="production-credits" data-section-card>
